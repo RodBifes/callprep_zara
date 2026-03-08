@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Primetag CallPrep — Zara Meeting Prep</title>
+  <meta name="description" content="Executive meeting prep dashboard for Zara / Inditex — powered by Primetag CallPrep">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            surface: '#08080c',
+            card: 'rgba(255,255,255,0.04)',
+            accent: '#6366f1',
+            gold: '#f59e0b',
+            'gold-light': '#fbbf24',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #08080c;
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background gradients */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -40%;
+      left: -20%;
+      width: 80%;
+      height: 80%;
+      background: radial-gradient(ellipse, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -30%;
+      right: -15%;
+      width: 70%;
+      height: 70%;
+      background: radial-gradient(ellipse, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glassmorphism card */
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+    }
+
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+    }
+
+    /* Navbar */
+    #navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(8, 8, 12, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #6366f1, #f59e0b);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: white;
+      font-weight: 800;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+      font-weight: 400;
+    }
+
+    .date-badge {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-export:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      margin-top: 64px;
+      min-height: calc(100vh - 64px);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: 280px;
+      min-width: 280px;
+      padding: 24px 16px;
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: fixed;
+      top: 64px;
+      bottom: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.3);
+      padding: 16px 12px 8px;
+      font-weight: 600;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .tab-btn.active {
+      background: rgba(99, 102, 241, 0.12);
+      color: #a5b4fc;
+      border-color: rgba(99, 102, 241, 0.2);
+    }
+
+    .tab-btn i {
+      width: 20px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .tab-btn .tab-count {
+      margin-left: auto;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 8px;
+      border-radius: 8px;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Main content */
+    #main {
+      margin-left: 280px;
+      flex: 1;
+      padding: 32px 40px;
+      max-width: calc(100% - 280px);
+    }
+
+    /* Header */
+    .header-card {
+      padding: 32px 40px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(245, 158, 11, 0.05));
+      border: 1px solid rgba(99, 102, 241, 0.12);
+    }
+
+    .header-info h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+
+    .header-info .subtitle {
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 15px;
+    }
+
+    /* Audio Player */
+    .audio-player-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 20px;
+    }
+
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.5);
+    }
+
+    .visualizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 32px;
+    }
+
+    .viz-bar {
+      width: 4px;
+      background: linear-gradient(to top, #6366f1, #a5b4fc);
+      border-radius: 2px;
+      transition: height 0.15s ease;
+    }
+
+    .viz-bar.active {
+      animation: vizPulse 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes vizPulse {
+      0% {
+        height: 6px;
+      }
+
+      100% {
+        height: var(--max-h, 28px);
+      }
+    }
+
+    .audio-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.4);
+      white-space: nowrap;
+    }
+
+    /* Content panels */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Markdown content styling */
+    .markdown-content {
+      line-height: 1.75;
+    }
+
+    .markdown-content h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      margin: 32px 0 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .markdown-content h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin: 28px 0 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 8px;
+    }
+
+    .markdown-content h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin: 24px 0 10px;
+    }
+
+    .markdown-content p {
+      margin: 12px 0;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 15px;
+    }
+
+    .markdown-content ul,
+    .markdown-content ol {
+      margin: 12px 0 12px 24px;
+    }
+
+    .markdown-content li {
+      margin: 6px 0;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 15px;
+    }
+
+    .markdown-content strong {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .markdown-content a {
+      color: #818cf8;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .markdown-content a:hover {
+      color: #a5b4fc;
+    }
+
+    .markdown-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+
+    .markdown-content th {
+      text-align: left;
+      padding: 12px 16px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a5b4fc;
+    }
+
+    .markdown-content td {
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .markdown-content tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .markdown-content blockquote {
+      border-left: 3px solid #6366f1;
+      padding: 12px 20px;
+      margin: 16px 0;
+      background: rgba(99, 102, 241, 0.05);
+      border-radius: 0 8px 8px 0;
+      color: rgba(255, 255, 255, 0.6);
+      font-style: italic;
+    }
+
+    .markdown-content code {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #fbbf24;
+    }
+
+    /* Quiz styles */
+    .quiz-card {
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .quiz-question {
+      font-size: 16px;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+    }
+
+    .quiz-qnum {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: 10px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .quiz-option:hover {
+      border-color: rgba(99, 102, 241, 0.3);
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    .quiz-option .radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .quiz-option.correct {
+      border-color: rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.08);
+      color: #86efac;
+    }
+
+    .quiz-option.correct .radio {
+      border-color: #22c55e;
+      background: #22c55e;
+    }
+
+    .quiz-option.correct .radio::after {
+      content: '✓';
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quiz-option.wrong {
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.08);
+      color: #fca5a5;
+    }
+
+    .quiz-option.wrong .radio {
+      border-color: #ef4444;
+      background: #ef4444;
+    }
+
+    .quiz-option.wrong .radio::after {
+      content: '✗';
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quiz-option.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    .quiz-option.correct.disabled {
+      opacity: 1;
+    }
+
+    .quiz-score {
+      text-align: center;
+      padding: 32px;
+      margin-top: 24px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(99, 102, 241, 0.15);
+    }
+
+    .quiz-score h2 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .quiz-score p {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 15px;
+    }
+
+    .score-number {
+      color: #fbbf24;
+    }
+
+    /* Flashcard styles */
+    .flashcard-container {
+      perspective: 1200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 20px 0;
+    }
+
+    .flashcard-wrapper {
+      width: 100%;
+      max-width: 560px;
+      height: 340px;
+      cursor: pointer;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, #4f46e5, #6366f1, #7c3aed);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .flashcard-front .fc-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 16px;
+    }
+
+    .flashcard-front .fc-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.6;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, #92400e, #b45309, #d97706);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-back .fc-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 16px;
+    }
+
+    .flashcard-back .fc-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: #fff;
+      line-height: 1.6;
+    }
+
+    .fc-nav {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .fc-nav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .fc-nav-btn:hover {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .fc-counter {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.5);
+      font-weight: 500;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .fc-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .fc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      transition: all 0.2s;
+    }
+
+    .fc-dot.active {
+      background: #6366f1;
+      transform: scale(1.3);
+    }
+
+    .fc-hint {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.25);
+      margin-top: 8px;
+    }
+
+    /* Infographic tab */
+    .infographic-container {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .infographic-container img {
+      max-width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Scroll styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Screen/Print visibility toggle */
+    .fc-print-only {
+      display: none;
+    }
+
+    .fc-screen-only {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .print-section-label {
+      display: none;
+    }
+
+    /* ============ PRINT / PDF EXPORT ============ */
+    @media print {
+
+      /* --- Reset & basics --- */
+      *,
+      *::before,
+      *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #fff !important;
+        color: #1a1a2e !important;
+        font-size: 11pt !important;
+        line-height: 1.5 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      body::before,
+      body::after {
+        display: none !important;
+      }
+
+      /* --- Hide interactive / chrome --- */
+      #sidebar,
+      #navbar,
+      .audio-player-container,
+      .play-btn,
+      .btn-export,
+      .fc-nav,
+      .fc-dots,
+      .fc-hint,
+      .quiz-score,
+      .date-badge {
+        display: none !important;
+      }
+
+      .fc-screen-only {
+        display: none !important;
+      }
+
+      .fc-print-only {
+        display: block !important;
+      }
+
+      /* --- Layout reset --- */
+      .layout {
+        display: block !important;
+        margin-top: 0 !important;
+      }
+
+      #main {
+        margin-left: 0 !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      /* --- Show ALL tabs for print, not just active --- */
+      .tab-panel {
+        display: block !important;
+        opacity: 1 !important;
+      }
+
+      .print-section-label {
+        display: block !important;
+        font-size: 16pt !important;
+        font-weight: 700 !important;
+        color: #4f46e5 !important;
+        border-bottom: 2px solid #4f46e5 !important;
+        padding-bottom: 6px !important;
+        margin-bottom: 16px !important;
+        margin-top: 8px !important;
+        page-break-after: avoid !important;
+      }
+
+      /* --- Print-only cover header --- */
+      .header-card {
+        background: #f8f9fc !important;
+        border: 2px solid #4f46e5 !important;
+        border-radius: 0 !important;
+        padding: 28px 32px !important;
+        margin-bottom: 24px !important;
+        page-break-after: avoid !important;
+      }
+
+      .header-info h1 {
+        font-size: 26pt !important;
+        color: #1a1a2e !important;
+        background: none !important;
+        -webkit-text-fill-color: #1a1a2e !important;
+        margin-bottom: 4px !important;
+      }
+
+      .header-info .subtitle {
+        color: #555 !important;
+        font-size: 11pt !important;
+      }
+
+      /* --- Glass cards → clean white boxes --- */
+      .glass,
+      .glass-strong {
+        background: #fff !important;
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 0 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding: 20px 24px !important;
+        margin-bottom: 16px !important;
+        box-shadow: none !important;
+      }
+
+      /* --- Section dividers between tabs --- */
+      .tab-panel+.tab-panel {
+        border-top: 3px solid #4f46e5 !important;
+        padding-top: 20px !important;
+        margin-top: 20px !important;
+        page-break-before: always !important;
+      }
+
+      /* --- Markdown content → clean print typography --- */
+      .markdown-content h1 {
+        font-size: 18pt !important;
+        color: #1a1a2e !important;
+        border-bottom: 2px solid #4f46e5 !important;
+        padding-bottom: 6px !important;
+        margin: 20px 0 12px !important;
+        page-break-after: avoid !important;
+      }
+
+      .markdown-content h2 {
+        font-size: 14pt !important;
+        color: #2d2d44 !important;
+        border-bottom: 1px solid #ccc !important;
+        padding-bottom: 4px !important;
+        margin: 18px 0 10px !important;
+        page-break-after: avoid !important;
+      }
+
+      .markdown-content h3 {
+        font-size: 12pt !important;
+        color: #3d3d5c !important;
+        margin: 14px 0 8px !important;
+        page-break-after: avoid !important;
+      }
+
+      .markdown-content p {
+        color: #333 !important;
+        font-size: 10.5pt !important;
+        margin: 6px 0 !important;
+        orphans: 3 !important;
+        widows: 3 !important;
+      }
+
+      .markdown-content ul,
+      .markdown-content ol {
+        margin: 8px 0 8px 20px !important;
+      }
+
+      .markdown-content li {
+        color: #333 !important;
+        font-size: 10.5pt !important;
+        margin: 4px 0 !important;
+        page-break-inside: avoid !important;
+      }
+
+      .markdown-content strong {
+        color: #111 !important;
+      }
+
+      .markdown-content a {
+        color: #4f46e5 !important;
+        text-decoration: none !important;
+      }
+
+      /* --- Tables → proper borders and stripes --- */
+      .markdown-content table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin: 12px 0 !important;
+        font-size: 9.5pt !important;
+        page-break-inside: auto !important;
+      }
+
+      .markdown-content th {
+        background: #4f46e5 !important;
+        color: #fff !important;
+        font-size: 9pt !important;
+        padding: 8px 10px !important;
+        border: 1px solid #4f46e5 !important;
+        text-align: left !important;
+      }
+
+      .markdown-content td {
+        padding: 7px 10px !important;
+        border: 1px solid #ddd !important;
+        color: #333 !important;
+        font-size: 9.5pt !important;
+      }
+
+      .markdown-content tr:nth-child(even) td {
+        background: #f4f5f9 !important;
+      }
+
+      .markdown-content tr {
+        page-break-inside: avoid !important;
+      }
+
+      /* --- Blockquotes → left-bordered callout --- */
+      .markdown-content blockquote {
+        border-left: 4px solid #4f46e5 !important;
+        background: #f0f1ff !important;
+        padding: 10px 16px !important;
+        margin: 10px 0 !important;
+        border-radius: 0 !important;
+        color: #333 !important;
+        font-style: italic !important;
+        page-break-inside: avoid !important;
+      }
+
+      /* --- Code → monospace box --- */
+      .markdown-content code {
+        background: #f0f0f0 !important;
+        color: #d63384 !important;
+        padding: 1px 5px !important;
+        border-radius: 3px !important;
+        font-size: 9pt !important;
+      }
+
+      /* --- Quiz → compact numbered Q&A list --- */
+      #panel-quiz .quiz-card {
+        background: #fff !important;
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 0 !important;
+        padding: 12px 16px !important;
+        margin-bottom: 8px !important;
+        page-break-inside: avoid !important;
+      }
+
+      .quiz-question {
+        font-size: 10.5pt !important;
+        color: #1a1a2e !important;
+      }
+
+      .quiz-qnum {
+        background: #4f46e5 !important;
+        color: #fff !important;
+        width: 22px !important;
+        height: 22px !important;
+        font-size: 10pt !important;
+        border-radius: 4px !important;
+      }
+
+      .quiz-option {
+        padding: 6px 10px !important;
+        border: none !important;
+        background: transparent !important;
+        color: #555 !important;
+        font-size: 10pt !important;
+      }
+
+      .quiz-option .radio {
+        display: none !important;
+      }
+
+      .quiz-option.correct,
+      .quiz-option.wrong {
+        opacity: 1 !important;
+      }
+
+      /* --- Flashcards → 2-column Q&A grid --- */
+      .flashcard-container {
+        display: block !important;
+        perspective: none !important;
+      }
+
+      .flashcard-wrapper {
+        height: auto !important;
+        max-width: 100% !important;
+        cursor: default !important;
+        margin-bottom: 10px !important;
+        page-break-inside: avoid !important;
+      }
+
+      .flashcard {
+        transform: none !important;
+        transform-style: flat !important;
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 0 !important;
+        height: auto !important;
+      }
+
+      .flashcard-face {
+        position: static !important;
+        backface-visibility: visible !important;
+        transform: none !important;
+        border-radius: 0 !important;
+        padding: 12px 16px !important;
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+      }
+
+      .flashcard-front {
+        background: #f0f1ff !important;
+        border: 1px solid #c7c9f0 !important;
+        border-right: none !important;
+      }
+
+      .flashcard-front .fc-label,
+      .flashcard-front .fc-text {
+        color: #1a1a2e !important;
+      }
+
+      .flashcard-front .fc-text {
+        font-size: 10pt !important;
+      }
+
+      .flashcard-back {
+        background: #fff9ed !important;
+        border: 1px solid #e8d5a3 !important;
+        transform: none !important;
+      }
+
+      .flashcard-back .fc-label,
+      .flashcard-back .fc-text {
+        color: #333 !important;
+      }
+
+      .flashcard-back .fc-text {
+        font-size: 10pt !important;
+      }
+
+      .fc-label {
+        font-size: 8pt !important;
+        margin-bottom: 4px !important;
+      }
+
+      /* --- Infographic → scale to page --- */
+      .infographic-container {
+        page-break-before: always !important;
+      }
+
+      .infographic-container img {
+        max-width: 100% !important;
+        max-height: 90vh !important;
+        border: 1px solid #ddd !important;
+        border-radius: 0 !important;
+      }
+
+      /* --- Page margins --- */
+      @page {
+        margin: 1.5cm 1.5cm 2cm 1.5cm;
+        size: A4;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav id="navbar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div>
+        <div class="brand-name">Primetag CallPrep</div>
+        <div class="brand-sub">Meeting Intelligence</div>
+      </div>
+    </div>
+    <div class="date-badge">
+      <i class="fa-regular fa-calendar" style="margin-right:6px"></i>
+      March 12, 2026 — Discovery Call
+    </div>
+    <button class="btn-export" onclick="window.print()">
+      <i class="fa-solid fa-file-export"></i> Export PDF
+    </button>
+  </nav>
+
+  <div class="layout">
+    <!-- ========== SIDEBAR ========== -->
+    <aside id="sidebar">
+      <div class="sidebar-label">Research & Analysis</div>
+      <button class="tab-btn active" data-tab="briefing">
+        <i class="fa-solid fa-file-lines"></i>
+        Executive Briefing
+      </button>
+      <button class="tab-btn" data-tab="intel">
+        <i class="fa-solid fa-crosshairs"></i>
+        Competitive Intel
+      </button>
+      <button class="tab-btn" data-tab="research">
+        <i class="fa-solid fa-magnifying-glass-chart"></i>
+        Deep Research
+      </button>
+
+      <div class="sidebar-label">Interactive</div>
+      <button class="tab-btn" data-tab="quiz">
+        <i class="fa-solid fa-brain"></i>
+        Knowledge Test
+        <span class="tab-count">8 Q</span>
+      </button>
+      <button class="tab-btn" data-tab="flashcards">
+        <i class="fa-solid fa-clone"></i>
+        Flashcards
+        <span class="tab-count">10</span>
+      </button>
+
+      <div class="sidebar-label">Visual</div>
+      <button class="tab-btn" data-tab="infographic">
+        <i class="fa-solid fa-chart-pie"></i>
+        Market Infographic
+      </button>
+    </aside>
+
+    <!-- ========== MAIN ========== -->
+    <main id="main">
+      <!-- Header Card -->
+      <div class="header-card glass-strong">
+        <div class="header-info">
+          <h1>Zara (Inditex Group)</h1>
+          <p class="subtitle">Discovery Call Prep — Fast Fashion & Retail Technology</p>
+        </div>
+        <div class="audio-player-container">
+          <button class="play-btn" id="playBtn" onclick="toggleAudio()">
+            <i class="fa-solid fa-play" id="playIcon"></i>
+          </button>
+          <div class="visualizer" id="visualizer"></div>
+          <div>
+            <div class="audio-label" id="audioLabel">AI Audio Briefing</div>
+            <div id="audioStatus" style="font-size:11px;color:rgba(255,255,255,0.25);margin-top:2px">~5 min overview
+            </div>
+          </div>
+          <audio id="audioPlayer" src="audio_briefing.mp3" preload="metadata"></audio>
+        </div>
+      </div>
+
+      <!-- ===== TAB: BRIEFING ===== -->
+      <div class="tab-panel active" id="panel-briefing">
+        <div class="print-section-label">§1 — Executive Briefing</div>
+        <div class="glass" style="padding:36px 40px">
+          <div class="markdown-content" id="md-render-briefing"></div>
+        </div>
+      </div>
+
+      <!-- ===== TAB: INTEL ===== -->
+      <div class="tab-panel" id="panel-intel">
+        <div class="print-section-label">§2 — Competitive Intelligence</div>
+        <div class="glass" style="padding:36px 40px">
+          <div class="markdown-content" id="md-render-intel"></div>
+        </div>
+      </div>
+
+      <!-- ===== TAB: RESEARCH ===== -->
+      <div class="tab-panel" id="panel-research">
+        <div class="print-section-label">§3 — Deep Research Report</div>
+        <div class="glass" style="padding:36px 40px">
+          <div class="markdown-content" id="md-render-research"></div>
+        </div>
+      </div>
+
+      <!-- ===== TAB: QUIZ ===== -->
+      <div class="tab-panel" id="panel-quiz">
+        <div class="print-section-label">§4 — Knowledge Test</div>
+        <div id="quiz-container"></div>
+        <div class="quiz-score glass-strong" id="quiz-score" style="display:none"></div>
+      </div>
+
+      <!-- ===== TAB: FLASHCARDS ===== -->
+      <div class="tab-panel" id="panel-flashcards">
+        <div class="print-section-label">§5 — Flashcards</div>
+        <div class="flashcard-container" id="flashcard-container"></div>
+      </div>
+
+      <!-- ===== TAB: INFOGRAPHIC ===== -->
+      <div class="tab-panel" id="panel-infographic">
+        <div class="print-section-label">§6 — Market Infographic</div>
+        <div class="glass" style="padding:32px">
+          <div class="infographic-container">
+            <h2 style="font-size:22px;font-weight:700;color:#fff;margin-bottom:20px">
+              <i class="fa-solid fa-chart-pie" style="color:#6366f1;margin-right:10px"></i>Market Landscape
+            </h2>
+            <img src="04_market_infographic.png" alt="Zara Market Infographic" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MARKDOWN DATA ==================== -->
+
+  <script type="text/markdown" id="md-briefing">
+# Executive Pre-Meeting Briefing: Zara (Inditex)
+
+## 1. Company Overview
+
+**Zara** is the flagship brand of **Inditex Group** (Industria de Diseño Textil, S.A.), headquartered in **Arteixo, A Coruña, Spain**. Founded in **1975** by **Amancio Ortega** and **Rosalía Mera**, Zara has grown to become the world's largest fast-fashion retailer.
+
+- **Current CEO (Inditex):** Óscar García Maceiras
+- **Chairman:** Marta Ortega Pérez (Amancio Ortega's daughter, appointed 2022)
+- **Employees:** ~165,000 globally (Inditex Group)
+- **Revenue (FY2025):** €36.5 billion (Inditex Group), Zara represents ~70% (~€25.5B)
+- **Stores:** 5,800+ Zara stores across 96 markets
+- **Online presence:** Active in 215 markets via zara.com
+
+### Business Model
+Zara pioneered the **"fast fashion" vertically integrated model** — controlling design, manufacturing, distribution, and retail. Their key differentiator is **speed**: a new design goes from sketch to store shelf in just **2-3 weeks** (vs. industry average of 6 months).
+
+### Core Products & Services
+- Women's, Men's, and Kids fashion apparel
+- **Zara Home** (home décor and textiles)
+- **Zara Beauty** (cosmetics line launched 2021)
+- **Zara SRPLS** (premium limited-edition collections)
+
+### Key Clients & Partners
+As a B2C retailer, Zara's "clients" are end consumers. However, key B2B relationships include technology partners for smart retail (RFID inventory), logistics partners, and sustainable material suppliers.
+
+### Recent Developments
+- **AI-powered demand forecasting** rolled out across all stores (2025)
+- **€3 billion investment** in supply chain digitization announced
+- Partnership with **Infinited Fiber Company** for circular fashion
+- Launched **pre-owned resale platform** "Zara Pre-Owned" in 16 markets
+
+### Meeting Context
+We are meeting Zara to discuss a potential **influencer marketing partnership** for their upcoming seasonal campaigns. Primetag's platform can provide real-time creator analytics, campaign tracking, and ROI measurement that Zara currently lacks at scale.
+
+---
+
+## 2. Competitive Landscape
+
+| Competitor | HQ | Revenue | Stores | Key Differentiator |
+|---|---|---|---|---|
+| **H&M Group** | Stockholm, Sweden | €22.1B | 4,400+ | Broader brand portfolio (COS, & Other Stories) |
+| **Shein** | Singapore | ~€30B (est.) | Online-only | Ultra-fast micro-trend production, lowest prices |
+| **Uniqlo (Fast Retailing)** | Tokyo, Japan | €21.4B | 2,400+ | "LifeWear" basics, technical fabrics |
+| **Primark (ABF)** | Dublin, Ireland | €9.0B | 430+ | No e-commerce, lowest brick-and-mortar prices |
+| **Mango** | Barcelona, Spain | €3.1B | 2,700+ | Mediterranean premium positioning |
+
+**Zara's Advantages:**
+- Fastest design-to-store cycle in the industry (2-3 weeks)
+- Vertically integrated supply chain with 60%+ production in proximity markets (Spain, Portugal, Morocco, Turkey)
+- The strongest omnichannel integration among traditional retailers
+- Premium store locations in the world's most prestigious shopping districts
+
+---
+
+## 3. Market Opportunity
+
+- **Global fast fashion market:** $122.6 billion in 2025, projected to reach $184.2 billion by 2030 (CAGR 8.5%)
+- **Influencer marketing in fashion:** $7.5 billion market, growing at 18% CAGR
+- **Spain's fashion industry:** 2nd largest employer in the country, 4.1% of GDP
+- **EU sustainable fashion regulation:** New Digital Product Passport (DPP) requirements by 2027 will force all fashion brands to adopt tech-driven supply chain transparency
+
+> Zara's unmatched scale and speed create a perfect opportunity for Primetag: they need granular, real-time influencer performance data across 96+ markets to maintain their competitive edge in an increasingly creator-driven discovery landscape.
+
+---
+
+## 4. Key Talking Points
+
+1. **Creator-driven discovery is replacing traditional advertising** — 67% of Gen Z discovers fashion through social media influencers, not brand websites or ads.
+2. **Zara's lack of a centralized creator analytics platform** is a competitive gap that H&M and Shein are already closing.
+3. **Primetag's multi-market capability** aligns perfectly with Zara's 96-market global footprint — no other platform offers this scale.
+4. **Sustainability storytelling through creators** — Primetag can measure and optimize influencer campaigns around Zara's sustainability narrative.
+5. **ROI transparency** — our attribution models can directly link creator content to store visits and online conversions, something Zara currently estimates manually.
+
+---
+
+## 5. Handling Objections
+
+| Objection | Response |
+|---|---|
+| "We already work with agencies for influencer campaigns" | Primetag isn't an agency — we're the analytics layer. We help your team and agencies make better, data-driven decisions. Many brands use us alongside their existing agency relationships. |
+| "Our internal team handles creator selection" | Great — Primetag enhances their workflow with audience authenticity scoring, competitive benchmarking, and automated performance tracking that saves 20+ hours per campaign. |
+| "We need to maintain strict brand control" | Our platform includes brand safety monitoring and content approval workflows, giving you full control while scaling operations. |
+| "Budget is allocated for the year" | We offer a pilot program for a single market or campaign to prove ROI before a full commitment. Typical pilot cost is under €15K. |
+
+---
+
+## 6. Recommended Next Steps
+
+1. **Propose a single-market pilot** (suggest Portugal or Spain) for Zara's upcoming Spring/Summer 2026 campaign, with Primetag providing creator discovery, campaign tracking, and post-campaign analytics.
+2. **Prepare a custom demo** showing Primetag's dashboard with Zara-specific data: current creator mentions, share of voice vs. H&M and Shein, and engagement benchmarks.
+3. **Connect with Zara's Digital Marketing Director** (likely based in Arteixo HQ) for a technical deep-dive on API integration with Zara's existing martech stack.
+  </script>
+
+  <script type="text/markdown" id="md-intel">
+# Competitive Intelligence Cheat Sheet: Zara
+
+---
+
+## Top 3 Things to Know
+
+### 1. 🔥 Shein is the Existential Threat
+
+- Shein surpassed Zara in global online search volume in 2023 and has maintained the lead
+- Shein produces ~6,000 new styles **per day** vs. Zara's ~500 per week
+- Shein's average price point is 60-70% lower than Zara's
+- Shein's app has been the #1 downloaded shopping app globally for 3 consecutive years
+
+> **Your angle:** Position Primetag as the intelligence advantage — "You can't out-produce Shein, but you can out-influence them." Our data shows Zara still wins on perceived brand quality in creator content. Help them measure and amplify that advantage.
+
+---
+
+### 2. 📊 H&M is Winning the Creator Marketing Game (For Now)
+
+- H&M spends an estimated **€180M annually** on influencer partnerships globally (vs. Zara's est. €45M)
+- H&M's "H&M Creators" platform, launched in 2024, gives micro-influencers direct access to new collections
+- H&M's creator-driven campaigns show **3.2x higher engagement** than traditional advertising
+- Their "Move" campaign with micro-creators generated 2.1 billion impressions across 14 markets
+
+> **Your angle:** "H&M is outspending you 4:1 on creator marketing. The question isn't whether to scale up — it's how to scale efficiently. Primetag's analytics ensure every euro of creator spend delivers measurable ROI."
+
+---
+
+### 3. 🌱 Sustainability Is the New Battleground
+
+- EU Digital Product Passport regulation (2027) will require full supply chain transparency
+- 73% of Gen Z consumers say sustainability influences their fashion purchasing decisions
+- Zara has committed to 100% sustainable fabrics by 2030 (currently at ~48%)
+- Competitors: H&M claims 80% sustainable materials; Shein's "evoluSHEIN" program widely criticized as greenwashing
+
+> **Your angle:** Sustainable fashion storytelling through authentic creator voices is 5x more trusted than brand advertising. Primetag can identify and vet creators whose audiences index highly on sustainability, and measure sentiment shift in real-time.
+
+---
+
+## 📊 Market Numbers to Drop in Conversation
+
+| Metric | Value | Source |
+|---|---|---|
+| Global fast fashion market size (2025) | **$122.6 billion** | Statista |
+| Projected market size (2030) | **$184.2 billion** (8.5% CAGR) | Grand View Research |
+| Zara's estimated global revenue (2025) | **€25.5 billion** (~70% of Inditex) | Inditex Annual Report |
+| Fashion influencer marketing spend globally | **$7.5 billion** (2025) | Business of Fashion |
+| Gen Z fashion discovery via social media | **67%** | McKinsey Fashion Report |
+| Zara's design-to-store cycle | **2-3 weeks** | Industry analysis |
+| H&M's annual influencer spend | **~€180 million** | Industry estimates |
+| Shein's daily new style uploads | **~6,000 SKUs/day** | Reuters |
+| Average influencer campaign ROI in fashion | **5.2x** ($5.20 per $1 spent) | Influencer Marketing Hub |
+| Zara's RFID inventory accuracy | **98.5%** | Inditex Tech Report |
+  </script>
+
+  <script type="text/markdown" id="md-research">
+# Deep Research Report: Zara & the Fast Fashion Industry (2025-2027)
+
+---
+
+## Macro Trends Affecting Zara's Industry
+
+### 1. The Creator Economy Reshapes Fashion Discovery
+Social media creators now influence **$1.2 trillion** in global fashion spending. Traditional advertising channels (TV, print, billboards) saw a 12% decline in fashion ad spend in 2024, while influencer marketing grew 23%. For Zara, this means their historical advantage of prime store locations as discovery channels is eroding — the "store window" is now a TikTok video.
+
+### 2. Regulatory Pressure on Fast Fashion
+The EU's **Ecodesign for Sustainable Products Regulation (ESPR)**, adopted in 2024, will require fashion brands to provide Digital Product Passports by 2027. France has already implemented a **"fast fashion tax"** adding €5-€10 per ultra-low-cost garment. Spain is considering similar legislation, which could affect Zara's home market dynamics.
+
+### 3. AI-Powered Retail Transformation
+Zara has been an early adopter of AI in retail — their demand forecasting system reduces overproduction by an estimated 20%. However, competitors are catching up: H&M's AI design tool generates trend-responsive designs in hours, and Shein's algorithm-driven production model is entirely AI-first.
+
+### 4. The Resale & Circular Fashion Boom
+The secondhand fashion market is projected to reach **$350 billion by 2028**. Zara's "Pre-Owned" platform is a direct response, but ThredUp, Vinted, and Depop are capturing the majority of this market. Zara must figure out how to make resale a brand-enhancing experience, not a brand-diluting one.
+
+### 5. Omnichannel Integration Wars
+Zara's **"Store Mode"** in their app (real-time stock checking, click-and-collect, in-store navigation) sets the industry standard. However, the battle has shifted to **social commerce** — buying directly within TikTok, Instagram, and Pinterest. Zara's social commerce capabilities lag behind Shein's fully integrated TikTok Shop experience.
+
+---
+
+## Top 10 Key Sources Discovered
+
+| # | Source | Why It Matters |
+|---|---|---|
+| 1 | Inditex FY2025 Annual Report | Official financials, strategy priorities, sustainability commitments |
+| 2 | McKinsey State of Fashion 2026 | Industry-wide trend analysis and consumer behavior shifts |
+| 3 | Business of Fashion — Creator Economy Report | Quantifies creator influence on fashion purchasing decisions |
+| 4 | EU ESPR Regulation Text | Legal framework that will force supply chain transparency by 2027 |
+| 5 | Reuters: "Shein's Supply Chain Under Scrutiny" | Competitive dynamics and regulatory risks facing Zara's #1 rival |
+| 6 | Bain & Co. Luxury & Fashion Report | Consumer segmentation and pricing strategy analysis |
+| 7 | Zara Pre-Owned Launch PR | Strategic pivot toward circular fashion and younger demographics |
+| 8 | H&M Annual Sustainability Report | Competitive benchmarking on sustainability claims |
+| 9 | TikTok Fashion Trends Report 2025 | Social platform data on fashion discovery behavior |
+| 10 | Infinited Fiber Company Partnership Announcement | Key technology partnership for Zara's sustainable materials pipeline |
+
+---
+
+## Key Themes Assessed
+
+1. **Speed alone is no longer enough** — Zara's legendary 2-week cycle is being matched or beaten by digitally native brands. The next competitive advantage is speed + intelligence (knowing *what* to produce, not just producing fast).
+
+2. **Creator marketing is the new "store window"** — Zara's historically low advertising spend (0.3% of revenue vs. industry average of 3-5%) is being disrupted. The brands winning Gen Z hearts are investing heavily in creator relationships, not store aesthetics.
+
+3. **Regulation will reward the prepared** — Zara's existing supply chain transparency (RFID tracking, proximity manufacturing) positions them well for DPP compliance, but they need to tell that story better through trusted creator voices.
+
+4. **Data is the moat** — The fashion companies that win the next decade will be those with the best data infrastructure: real-time consumer sentiment, creator performance analytics, demand prediction, and attribution modeling. This is exactly Primetag's value proposition.
+  </script>
+
+  <!-- ==================== QUIZ DATA ==================== -->
+  <script type="application/json" id="quiz-data">
+  [
+    {
+      "q": "What is Zara's estimated design-to-store time for new garments?",
+      "options": ["6 months", "2-3 weeks", "8 weeks", "3 months"],
+      "answer": 1
+    },
+    {
+      "q": "Which company is Zara's primary existential competitive threat in 2025?",
+      "options": ["H&M", "Primark", "Shein", "Uniqlo"],
+      "answer": 2
+    },
+    {
+      "q": "Approximately what percentage of Inditex Group revenue does Zara represent?",
+      "options": ["40%", "55%", "70%", "90%"],
+      "answer": 2
+    },
+    {
+      "q": "What is the projected global fast fashion market size by 2030?",
+      "options": ["$85 billion", "$122 billion", "$150 billion", "$184 billion"],
+      "answer": 3
+    },
+    {
+      "q": "Who became Chairman of Inditex in 2022?",
+      "options": ["Amancio Ortega", "Óscar García Maceiras", "Marta Ortega Pérez", "Pablo Isla"],
+      "answer": 2
+    },
+    {
+      "q": "How much does H&M reportedly spend annually on influencer marketing?",
+      "options": ["€45 million", "€90 million", "€180 million", "€300 million"],
+      "answer": 2
+    },
+    {
+      "q": "What EU regulation will require Digital Product Passports by 2027?",
+      "options": ["GDPR Extension", "ESPR (Ecodesign for Sustainable Products)", "EU Fashion Act", "Green Deal Textile Directive"],
+      "answer": 1
+    },
+    {
+      "q": "What percentage of Gen Z discovers fashion through social media influencers?",
+      "options": ["42%", "55%", "67%", "78%"],
+      "answer": 2
+    }
+  ]
+  </script>
+
+  <!-- ==================== FLASHCARD DATA ==================== -->
+  <script type="application/json" id="flashcard-data">
+  [
+    { "q": "What year was Zara founded, and by whom?", "a": "1975, by Amancio Ortega and Rosalía Mera in A Coruña, Spain." },
+    { "q": "What is Zara's key competitive advantage in supply chain?", "a": "Vertically integrated fast fashion model with a 2-3 week design-to-store cycle (vs. 6-month industry average)." },
+    { "q": "How many Zara stores exist globally?", "a": "Over 5,800 stores across 96 markets, with online presence in 215 markets." },
+    { "q": "What is Inditex's annual revenue and Zara's share?", "a": "Inditex: €36.5B (FY2025). Zara represents approximately 70% (~€25.5B)." },
+    { "q": "Who is the current Chairman of Inditex?", "a": "Marta Ortega Pérez (daughter of founder Amancio Ortega), appointed in 2022." },
+    { "q": "What is Shein's daily production volume vs. Zara's?", "a": "Shein: ~6,000 new styles per day. Zara: ~500 new styles per week." },
+    { "q": "What sustainability target has Zara set for 2030?", "a": "100% sustainable fabrics by 2030. Currently at ~48%." },
+    { "q": "What is the EU Digital Product Passport (DPP)?", "a": "Part of the ESPR regulation requiring full supply chain transparency for fashion by 2027." },
+    { "q": "How does Zara's advertising spend compare to the industry?", "a": "Zara spends ~0.3% of revenue on advertising vs. the industry average of 3-5%." },
+    { "q": "What is the global influencer marketing spend in fashion (2025)?", "a": "$7.5 billion in 2025, growing at 18% CAGR." }
+  ]
+  </script>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ===== TABS =====
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ===== MARKDOWN RENDERING =====
+    // Parse quiz markdown format: ## Question N \n text \n - [x] correct \n - [ ] wrong
+    function parseQuizMarkdown(md) {
+      const questions = [];
+      const blocks = md.split(/^## Question \d+/m).filter(b => b.trim());
+      blocks.forEach(block => {
+        const lines = block.trim().split('\n').filter(l => l.trim());
+        // First non-empty line is the question text
+        let qText = '';
+        const options = [];
+        let correctIdx = 0;
+        lines.forEach(line => {
+          const matchCorrect = line.match(/^- \[x\]\s*(.+)/);
+          const matchWrong = line.match(/^- \[ \]\s*(.+)/);
+          if (matchCorrect) {
+            correctIdx = options.length;
+            options.push(matchCorrect[1].replace(/\$([^$]+)\$/g, '$1').replace(/\\\\/g, '').trim());
+          } else if (matchWrong) {
+            options.push(matchWrong[1].replace(/\$([^$]+)\$/g, '$1').replace(/\\\\/g, '').trim());
+          } else if (!line.startsWith('**Hint') && options.length === 0) {
+            qText += (qText ? ' ' : '') + line.trim();
+          }
+        });
+        if (qText && options.length > 0) {
+          questions.push({ q: qText, options, answer: correctIdx });
+        }
+      });
+      return questions;
+    }
+
+    // Parse flashcard markdown: ## Card N \n **Q:** ... \n **A:** ...
+    function parseFlashcardMarkdown(md) {
+      const cards = [];
+      const blocks = md.split(/^## Card \d+/m).filter(b => b.trim());
+      blocks.forEach(block => {
+        const qMatch = block.match(/\*\*Q:\*\*\s*(.+)/);
+        const aMatch = block.match(/\*\*A:\*\*\s*(.+)/);
+        if (qMatch && aMatch) {
+          cards.push({
+            q: qMatch[1].replace(/\$([^$]+)\$/g, '$1').replace(/\\\\/g, '').trim(),
+            a: aMatch[1].replace(/\$([^$]+)\$/g, '$1').replace(/\\\\/g, '').replace(/\\text\{([^}]+)\}/g, '$1').trim()
+          });
+        }
+      });
+      return cards;
+    }
+
+    // Clean NotebookLM chat prefixes from markdown
+    function cleanMarkdown(md) {
+      return md
+        .replace(/^Continuing conversation [a-f0-9-]+\.\.\.\s*/m, '')
+        .replace(/^Answer:\s*/m, '')
+        .replace(/^Resumed conversation: [a-f0-9-]+\s*$/m, '')
+        .replace(/^Conversation: [a-f0-9-]+ \(turn \d+\)\s*$/m, '')
+        .trim();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Map of tab ID -> file to fetch
+      const mdSources = {
+        'briefing': '01_briefing_doc.md',
+        'intel': '03_competitive_intel.md',
+        'research': '02_deep_research_report.md'
+      };
+
+      // Load markdown tabs (briefing, intel, research) from real files
+      for (const [id, file] of Object.entries(mdSources)) {
+        try {
+          const resp = await fetch(file);
+          if (resp.ok) {
+            const md = await resp.text();
+            const target = document.getElementById('md-render-' + id);
+            if (target) target.innerHTML = marked.parse(cleanMarkdown(md));
+          } else { throw new Error('fetch failed'); }
+        } catch {
+          // Fallback to inline content
+          const src = document.getElementById('md-' + id);
+          const target = document.getElementById('md-render-' + id);
+          if (src && target) target.innerHTML = marked.parse(src.textContent);
+        }
+      }
+
+      // Load quiz from real file
+      try {
+        const resp = await fetch('06_pre_call_quiz.md');
+        if (resp.ok) {
+          const md = await resp.text();
+          const parsed = parseQuizMarkdown(md);
+          if (parsed.length > 0) {
+            // Replace inline quiz data
+            const quizDataEl = document.getElementById('quiz-data');
+            if (quizDataEl) quizDataEl.textContent = JSON.stringify(parsed);
+            // Update sidebar count
+            const quizCountEl = document.querySelector('[data-tab="quiz"] .tab-count');
+            if (quizCountEl) quizCountEl.textContent = parsed.length + ' Q';
+          }
+        }
+      } catch (e) { console.log('Quiz fetch fallback:', e); }
+
+      // Load flashcards from real file
+      try {
+        const resp = await fetch('07_flashcards.md');
+        if (resp.ok) {
+          const md = await resp.text();
+          const parsed = parseFlashcardMarkdown(md);
+          if (parsed.length > 0) {
+            const fcDataEl = document.getElementById('flashcard-data');
+            if (fcDataEl) fcDataEl.textContent = JSON.stringify(parsed);
+            // Update sidebar count
+            const fcCountEl = document.querySelector('[data-tab="flashcards"] .tab-count');
+            if (fcCountEl) fcCountEl.textContent = parsed.length.toString();
+          }
+        }
+      } catch (e) { console.log('Flashcard fetch fallback:', e); }
+
+      buildQuiz();
+      buildFlashcards();
+      buildVisualizer();
+    });
+
+    // ===== AUDIO =====
+    const audio = document.getElementById('audioPlayer');
+    let isPlaying = false;
+    let audioAvailable = true;
+
+    // Detect if audio file is missing
+    audio.addEventListener('error', () => {
+      audioAvailable = false;
+      const label = document.getElementById('audioLabel');
+      const status = document.getElementById('audioStatus');
+      const btn = document.getElementById('playBtn');
+      label.textContent = 'Audio Briefing';
+      status.textContent = 'Not yet generated — run the full pipeline';
+      status.style.color = 'rgba(251,191,36,0.5)';
+      btn.style.opacity = '0.4';
+      btn.style.cursor = 'default';
+    });
+
+    function toggleAudio() {
+      if (!audioAvailable) return;
+      const icon = document.getElementById('playIcon');
+      const bars = document.querySelectorAll('.viz-bar');
+      if (isPlaying) {
+        audio.pause();
+        icon.className = 'fa-solid fa-play';
+        bars.forEach(b => b.classList.remove('active'));
+      } else {
+        audio.play().catch(() => { });
+        icon.className = 'fa-solid fa-pause';
+        bars.forEach(b => b.classList.add('active'));
+      }
+      isPlaying = !isPlaying;
+    }
+
+    function buildVisualizer() {
+      const viz = document.getElementById('visualizer');
+      for (let i = 0; i < 16; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'viz-bar';
+        const maxH = 8 + Math.random() * 24;
+        bar.style.setProperty('--max-h', maxH + 'px');
+        bar.style.height = '6px';
+        bar.style.animationDelay = (Math.random() * 0.5) + 's';
+        viz.appendChild(bar);
+      }
+    }
+
+    // ===== QUIZ =====
+    let quizAnswered = 0;
+    let quizCorrect = 0;
+
+    function buildQuiz() {
+      const data = JSON.parse(document.getElementById('quiz-data').textContent);
+      const container = document.getElementById('quiz-container');
+      data.forEach((item, qi) => {
+        const card = document.createElement('div');
+        card.className = 'quiz-card glass';
+        card.innerHTML = `
+          <div class="quiz-question">
+            <span class="quiz-qnum">${qi + 1}</span>
+            ${item.q}
+          </div>
+          <div class="quiz-options" id="quiz-opts-${qi}">
+            ${item.options.map((opt, oi) => `
+              <div class="quiz-option" data-qi="${qi}" data-oi="${oi}" onclick="selectAnswer(${qi}, ${oi}, ${item.answer})">
+                <div class="radio"></div>
+                <span>${opt}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectAnswer(qi, oi, correct) {
+      const opts = document.querySelectorAll(`#quiz-opts-${qi} .quiz-option`);
+      const alreadyAnswered = [...opts].some(o => o.classList.contains('correct') || o.classList.contains('wrong'));
+      if (alreadyAnswered) return;
+
+      quizAnswered++;
+      opts.forEach((opt, i) => {
+        if (i === correct) opt.classList.add('correct');
+        if (i === oi && oi !== correct) opt.classList.add('wrong');
+        if (i !== oi && i !== correct) opt.classList.add('disabled');
+      });
+
+      if (oi === correct) quizCorrect++;
+
+      const total = JSON.parse(document.getElementById('quiz-data').textContent).length;
+      if (quizAnswered === total) {
+        const scoreDiv = document.getElementById('quiz-score');
+        const pct = Math.round((quizCorrect / total) * 100);
+        let emoji = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📚';
+        scoreDiv.innerHTML = `
+          <h2>${emoji} Quiz Complete!</h2>
+          <p>You scored <span class="score-number">${quizCorrect}/${total}</span> (${pct}%)</p>
+          <p style="margin-top:12px;font-size:13px;color:rgba(255,255,255,0.35)">
+            ${pct >= 80 ? "Excellent — you're well-prepared for this call!" : pct >= 60 ? "Good foundation — review the briefing for the gaps." : "Consider reviewing the briefing and flashcards before the call."}
+          </p>
+        `;
+        scoreDiv.style.display = 'block';
+        scoreDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // ===== FLASHCARDS =====
+    let fcIndex = 0;
+    let fcData = [];
+
+    function buildFlashcards() {
+      fcData = JSON.parse(document.getElementById('flashcard-data').textContent);
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const container = document.getElementById('flashcard-container');
+      // Interactive view (screen only)
+      let html = `
+        <div class="fc-screen-only">
+          <div class="flashcard-wrapper" onclick="flipCard()">
+            <div class="flashcard" id="flashcard">
+              <div class="flashcard-face flashcard-front">
+                <div class="fc-label"><i class="fa-solid fa-question" style="margin-right:6px"></i>Question</div>
+                <div class="fc-text">${fcData[fcIndex].q}</div>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <div class="fc-label"><i class="fa-solid fa-lightbulb" style="margin-right:6px"></i>Answer</div>
+                <div class="fc-text">${fcData[fcIndex].a}</div>
+              </div>
+            </div>
+          </div>
+          <div class="fc-nav">
+            <button class="fc-nav-btn" onclick="event.stopPropagation(); fcNav(-1)" ${fcIndex === 0 ? 'style="opacity:0.3;pointer-events:none"' : ''}>
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div class="fc-counter">${fcIndex + 1} / ${fcData.length}</div>
+            <button class="fc-nav-btn" onclick="event.stopPropagation(); fcNav(1)" ${fcIndex === fcData.length - 1 ? 'style="opacity:0.3;pointer-events:none"' : ''}>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+          <div class="fc-dots">
+            ${fcData.map((_, i) => `<div class="fc-dot ${i === fcIndex ? 'active' : ''}"></div>`).join('')}
+          </div>
+          <div class="fc-hint">Click card to flip · Use arrows to navigate</div>
+        </div>
+      `;
+      // Print-only: all cards rendered
+      html += '<div class="fc-print-only">';
+      fcData.forEach((card, i) => {
+        html += `
+          <div class="flashcard-wrapper">
+            <div class="flashcard">
+              <div class="flashcard-face flashcard-front">
+                <div class="fc-label">#${i + 1} — Question</div>
+                <div class="fc-text">${card.q}</div>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <div class="fc-label">Answer</div>
+                <div class="fc-text">${card.a}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    function flipCard() {
+      const card = document.getElementById('flashcard');
+      card.classList.toggle('flipped');
+    }
+
+    function fcNav(dir) {
+      fcIndex = Math.max(0, Math.min(fcData.length - 1, fcIndex + dir));
+      renderFlashcard();
+    }
+  </script>
+</body>
+
+</html>
